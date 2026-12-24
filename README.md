@@ -1,5 +1,7 @@
 # Tunisian Archaeological Sites — RAG Chatbot
 
+[![Tests](https://github.com/MohamedJebahi21/RAG-Chatbot-Sites-Archeologiques/actions/workflows/tests.yml/badge.svg)](https://github.com/MohamedJebahi21/RAG-Chatbot-Sites-Archeologiques/actions/workflows/tests.yml)
+
 A French-language question-answering application about Tunisia's archaeological heritage. The project combines semantic retrieval with a local language model so that answers are grounded in a curated corpus and can include relevant source context.
 
 > **Project type:** Applied generative AI / information retrieval prototype  
@@ -47,7 +49,10 @@ A French-language question-answering application about Tunisia's archaeological 
 ├── config.py              # Runtime configuration
 ├── data/                  # Archaeological knowledge corpus
 ├── requirements.txt       # Python dependencies
-└── code for sources.py    # Source-processing utility
+├── collect_sources.py     # Script that collected the corpus
+├── tests/                 # Unit tests (no model or Ollama needed)
+├── Dockerfile             # App image
+└── docker-compose.yml     # App + Ollama in one command
 ```
 
 ## Quick start
@@ -69,14 +74,14 @@ pip install -r requirements.txt
 
 ### 2. Install and start Ollama
 
-Install [Ollama](https://ollama.com), then pull a local model such as `mistral`:
+Install [Ollama](https://ollama.com), then pull the default model, `llama3`:
 
 ```bash
-ollama pull mistral
+ollama pull llama3
 ollama serve
 ```
 
-If your Ollama installation uses a different model, update the model name in `config.py`.
+To use another model, set `OLLAMA_MODEL` (for example `OLLAMA_MODEL=mistral`). To reach Ollama on another machine, set `OLLAMA_HOST`.
 
 ### 3. Build the vector store
 
@@ -94,11 +99,30 @@ streamlit run app.py
 
 The application is normally available at `http://localhost:8501`.
 
+## Run with Docker
+
+Docker Compose starts Ollama, downloads the model, builds the vector store and opens the chat, in one command:
+
+```bash
+docker compose up --build
+```
+
+Then open `http://localhost:8501`. The first start downloads `llama3` (about 4.7 GB) and the embedding model, so it takes a few minutes. Both are cached in Docker volumes for later runs. Set `OLLAMA_MODEL` to use another model, for example `OLLAMA_MODEL=mistral docker compose up`.
+
+## Tests
+
+```bash
+pip install pytest
+pytest
+```
+
+The tests cover chunking, metadata and the topic filter. They stub ChromaDB, the embedding model and Ollama, so they run in seconds without downloads.
+
 ## Configuration
 
 The main settings are defined in `config.py`, including:
 
-- Ollama model and base URL
+- Ollama model (`OLLAMA_MODEL` environment variable; the server URL comes from `OLLAMA_HOST`)
 - ChromaDB storage path
 - Chunk size and overlap
 - Number of retrieved documents (`top_k`)
@@ -150,3 +174,7 @@ Issues and focused pull requests are welcome. Please describe the problem, inclu
 ## Author
 
 Developed by [Mohamed Jebahi](https://github.com/MohamedJebahi21) as an applied generative AI project focused on Tunisian cultural heritage.
+
+## License
+
+[MIT](LICENSE)

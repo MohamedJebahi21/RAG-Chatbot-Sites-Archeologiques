@@ -153,6 +153,8 @@ class DocumentIngester:
             "carthage": "Carthage",
             "dougga": "Dougga",
             "el_jem": "El Jem",
+            "el_djem": "El Jem",
+            "el djem": "El Jem",
             "eljem": "El Jem",
             "el jem": "El Jem",
             "sbeitla": "Sbeitla",
