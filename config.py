@@ -25,7 +25,8 @@ class Config:
     SIMILARITY_THRESHOLD = 0.35  # seuil cosine similarity
 
     # LLM (Ollama)
-    LLAMA_MODEL = "llama3"
+    # Override with OLLAMA_MODEL; the ollama client reads OLLAMA_HOST for the server URL.
+    LLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "llama3")
     LLAMA_TEMPERATURE = 0.3
     LLAMA_MAX_TOKENS = 512
 
